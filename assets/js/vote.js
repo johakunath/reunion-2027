@@ -43,8 +43,8 @@
     load() { return fetch(ENDPOINT + (ENDPOINT.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now(), { credentials: 'omit', redirect: 'follow' }).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error('Antwort'); return tidy(j.votes); }); },
     save(v) {
       const body = JSON.stringify({ action: 'vote', name: v.name, places: v.places, dates: wire(v), sleep: v.sleep, comment: v.note || '' });
-      // text/plain vermeidet die CORS-Voranfrage, die Apps Script nicht beantwortet
-      return fetch(ENDPOINT, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
+      // text/plain vermeidet die CORS-Voranfrage, die Apps Script nicht beantwortet. keepalive nur beim Verlassen der Seite, damit der Normalfall unverändert bleibt
+      return fetch(ENDPOINT, { method: 'POST', credentials: 'omit', redirect: 'follow', keepalive: document.visibilityState === 'hidden', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
         .then(r => r.json())
         .catch(() => fetch(ENDPOINT + (ENDPOINT.includes('?') ? '&' : '?') + 'action=vote&name=' + encodeURIComponent(v.name) + '&places=' + encodeURIComponent(v.places.join('|')) + '&dates=' + encodeURIComponent(wire(v).join('|')) + '&sleep=' + encodeURIComponent(v.sleep) + '&comment=' + encodeURIComponent(v.note || '') + '&t=' + Date.now(), { credentials: 'omit', redirect: 'follow' }).then(r => r.json()))
         .then(j => { if (!j || !j.ok) throw new Error('Antwort'); return tidy(j.votes); });
@@ -151,7 +151,7 @@
     const bp = $('vBarsP'); bp.innerHTML = ''; for (const p of places) bp.appendChild(barRow(p, p, false));
     const bd = $('vBarsD'); bd.innerHTML = ''; let last = '';
     for (const d of dates) bd.appendChild(barRow(d, d, true));
-    const bs = $('vBarsS'); bs.innerHTML = ''; for (const s of SLEEP) bs.appendChild(barRow(s[0] === 'Haus' ? 'Haus oder Wohnung' : s[0], s[0], true));
+    const bs = $('vBarsS'); bs.innerHTML = ''; for (const s of SLEEP) bs.appendChild(barRow(s[0] === 'Haus' ? 'Haus/Wohnung' : s[0], s[0], true));
     $('vAvs').innerHTML = names.map(n => `<span class="av" data-av="${n}">${n}</span>`).join('');
   }
   function fillBars(root, keys, field, sort, fresh, field2) {
@@ -197,7 +197,13 @@
     buildForm(); buildBars(); syncForm();
     addEventListener('resize', fitPanel);
     $('vf').addEventListener('click', onClick);
-    $('vNote').addEventListener('input', e => { if (!sel.name) return; sel.note = e.target.value.slice(0, 500); schedule(); }); $('vf').addEventListener('submit', e => e.preventDefault());
+    $('vNote').addEventListener('input', e => { if (!sel.name) return; sel.note = e.target.value.slice(0, 500); schedule(); });
+    // Wer die Seite wegwischt oder zu WhatsApp wechselt, soll nichts verlieren: offene Änderung sofort senden
+    const now = () => { if (pending) flush(); };
+    $('vNote').addEventListener('blur', now);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') now(); });
+    window.addEventListener('pagehide', now);
+    window.addEventListener('beforeunload', e => { if (pending || busy) { now(); e.preventDefault(); e.returnValue = ''; } }); $('vf').addEventListener('submit', e => e.preventDefault());
     $('vCal').addEventListener('mouseover', e => { const b = e.target.closest('[data-vd]'); if (b) calInfo(b.dataset.vd); });
     if (DEMO) {
       $('demo').hidden = false; $('vLive').textContent = 'Demo';

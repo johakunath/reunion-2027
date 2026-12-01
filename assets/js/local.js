@@ -85,7 +85,7 @@
     if (!card.hidden && card.dataset.i === key) { card.hidden = true; a.classList.remove('on'); return; }
     box.querySelectorAll('.lp.on').forEach(x => x.classList.remove('on')); a.classList.add('on');
     const k = a.dataset.k; let ph = phs.get(key);
-    if (!ph) { ph = document.createElement('div'); ph.className = 'ph'; const sp = k === 'stay' ? ((D.STAY_PH || {})[a.dataset.n] || ['', '']) : null; if (sp) { ph.dataset.u = sp[0]; ph.dataset.c = sp[1]; } else if (a.dataset.w) { ph.dataset.w = a.dataset.w; ph.dataset.size = '500'; } else ph.dataset.q = a.dataset.q; ph.dataset.fb = 'cover:' + KIND[k][0]; phs.set(key, ph); }
+    if (!ph) { ph = document.createElement('div'); ph.className = 'ph'; const lp = (D.LOCAL_PH || {})[a.dataset.n], sp = k === 'stay' ? ((D.STAY_PH || {})[a.dataset.n] || ['', '']) : null; if (lp) { ph.dataset.u = lp; ph.dataset.c = ''; } else if (sp) { ph.dataset.u = sp[0]; ph.dataset.c = sp[1]; } else if (a.dataset.w) { ph.dataset.w = a.dataset.w; ph.dataset.size = '500'; } else ph.dataset.q = a.dataset.q; ph.dataset.fb = 'cover:' + KIND[k][0]; phs.set(key, ph); }
     const t = document.createElement('div'); t.className = 'lp-t'; t.innerHTML = `<small>${KIND[k][1]}</small><b>${esc(a.dataset.n)}</b><a class="lnk" href="${esc(a.dataset.g)}" target="_blank" rel="noopener">In Google Maps öffnen</a>`;
     card.innerHTML = ''; card.appendChild(ph); card.appendChild(t); card.dataset.i = key; card.hidden = false; window.R27Photos.load(ph);
     const r = box.getBoundingClientRect(), pr = a.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;

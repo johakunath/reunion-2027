@@ -24,6 +24,8 @@
   const KIND = { beer: 'Bier', wine: 'Wein', food: 'Küche', bar: 'Bar', cafe: 'Café', home: 'Haus', hotel: 'Hotel' };
   // Bier zuerst. Nur in der Weinstadt Naumburg führt der Wein.
   // Suchbegriff für Google Maps und Foto: Name plus Ort, außer der Ort steckt schon im Namen
+  // Eigenes Foto, falls vorhanden, sonst sucht photos.js eins bei Wikipedia oder Wikimedia
+  const localPh = (name, kind) => { const u = (D.LOCAL_PH || {})[name]; return u ? `<div class="ph" data-u="${esc(u)}" data-c="" data-h="" data-fb="cover:${kind}"></div>` : ''; };
   const eq = (e, p) => e[1].includes(p.n) ? e[1] : e[1] + ' ' + p.n;
   const eatOrder = p => { const o = p.id === 'nau' ? ['wine', 'beer', 'food', 'bar', 'cafe'] : ['beer', 'food', 'bar', 'wine', 'cafe']; return p.eat.slice().sort((a, b) => o.indexOf(a[0]) - o.indexOf(b[0])); };
   const WALK = (from, to) => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(from) + '&destination=' + encodeURIComponent(to) + '&travelmode=walking';
@@ -101,21 +103,21 @@
   const wkTile = (icon, h, sub, items) => `<div class="wk-tile">${I(icon, 'ic-l')}<h3>${h}</h3><p>${sub}</p><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
   const WK = `<div class="wk-duo">`
     + wkTile('home', 'Haus oder Wohnung', 'Unser Treffpunkt. Wer mag, schläft dort.', ['Platz, damit abends alle zusammensitzen', 'Ein Abend dort: grillen (falls möglich) oder bestellen, niemand muss kochen', 'Frühstück machen wir selbst. Johannes oder jemand anderes mit Auto kauft ein', 'Jeder hat ein eigenes Zimmer', 'Lohnt sich, wenn mindestens 4 dort schlafen', 'Johannes bucht es'])
-    + wkTile('hotel', 'Das Hotel', 'Für alle, die ein eigenes Bad und ihre Ruhe wollen.', ['Einzelzimmer, Frühstück im Hotel möglich', 'Ziel: höchstens 15 Minuten zu Fuß entfernt', 'Jeder bucht sein Zimmer selbst'])
+    + wkTile('hotel', 'Das Hotel', 'Für alle, die ein eigenes Bad und ihre Ruhe wollen.', ['Eigenes Zimmer, Frühstück im Hotel möglich', 'Ziel: höchstens 15 Minuten zu Fuß entfernt', 'Jeder bucht sein Zimmer selbst'])
     + `</div>`;
   function ort(p) {
     const eat = eatOrder(p), c = [];
     c.push(`<article class="ort" data-ortp="${p.id}" hidden>`);
     c.push(`<div class="chap-open"><div class="ph hero-ph" data-fx data-w="${esc(p.w)}" data-size="1280" data-fb="scene:${p.id}"></div>${locator(p)}</div>`);
     c.push(`<header class="chap-head"><h3 class="ort-n">${p.n}</h3><p class="lead">${p.lead}</p>
-      <div class="facts"><div class="fact" data-trip="${p.id}">${I('train')}<b class="num"></b><span></span></div><div class="fact" data-car="${p.id}">${I('car')}<b class="num"></b><span></span></div><div class="fact">${I('hotel')}<b class="num">${hotelText(p)}</b><span>Hotel-Einzelzimmer, pro Nacht</span></div></div></header>`);
+      <div class="facts"><div class="fact" data-trip="${p.id}">${I('train')}<b class="num"></b><span></span></div><div class="fact" data-car="${p.id}">${I('car')}<b class="num"></b><span></span></div><div class="fact">${I('hotel')}<b class="num">${hotelText(p)}</b><span>Hotel, 1 Person pro Nacht</span></div></div></header>`);
     c.push(window.R27Local.html(p));
     c.push(`<div class="tabs" role="tablist" aria-label="${p.n}">${TABS.map(t => `<button type="button" class="tab" role="tab" data-tab="${t[0]}" aria-selected="false">${I(t[1])}<span>${t[2]}</span></button>`).join('')}</div>`);
     c.push(`<div class="panel" data-panel="over" role="tabpanel"><div class="two"><div><h4 class="p-h">Das Wochenende in ${p.n}</h4><ol class="days">${['Fr', 'Sa', 'So'].map((d, i) => `<li><i>${d}</i><ul>${p.days[i].map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol></div>
       <div class="pc"><div><h4 class="p-h">Pro</h4><ul>${p.pro.map(x => `<li>${I('ok')}<span>${x}</span></li>`).join('')}</ul></div><div><h4 class="p-h">Kontra</h4><ul>${p.con.map(x => `<li>${I('no')}<span>${x}</span></li>`).join('')}</ul></div></div></div></div>`);
-    c.push(`<div class="panel" data-panel="see" role="tabpanel" hidden><div class="cards" style="--n:${p.see.length}">${p.see.map((s, i) => card({ num: window.R27Local.num(p, 'see', s[0], i, '', s), media: `<div class="ph" data-w="${esc(s[2])}" data-size="500" data-fb="cover:sight"></div>`, title: s[0], text: s[1], link: ext(G(s[0] + ' ' + p.n), 'Google Maps') })).join('')}</div>
+    c.push(`<div class="panel" data-panel="see" role="tabpanel" hidden><div class="cards" style="--n:${p.see.length}">${p.see.map((s, i) => card({ num: window.R27Local.num(p, 'see', s[0], i, '', s), media: localPh(s[0], 'sight') || `<div class="ph" data-w="${esc(s[2])}" data-size="500" data-fb="cover:sight"></div>`, title: s[0], text: s[1], link: ext(G(s[0] + ' ' + p.n), 'Google Maps') })).join('')}</div>
       <h4 class="p-h acts-h">Was wir machen könnten</h4><ul class="acts">${p.act.map(a => `<li>${I(a[0])}<div><b>${a[1]}</b><span>${a[2]}</span></div></li>`).join('')}</ul></div>`);
-    c.push(`<div class="panel" data-panel="eat" role="tabpanel" hidden><div class="cards" style="--n:${eat.length}">${eat.map((e, i) => card({ num: window.R27Local.num(p, 'eat', e[1], i), media: `<div class="ph" data-q="${esc(eq(e, p))}" data-fb="cover:${e[0]}"></div>`, kind: e[0], title: e[1], text: e[2], link: ext(G(eq(e, p)), 'Google Maps') })).join('')}</div></div>`);
+    c.push(`<div class="panel" data-panel="eat" role="tabpanel" hidden><div class="cards" style="--n:${eat.length}">${eat.map((e, i) => card({ num: window.R27Local.num(p, 'eat', e[1], i), media: localPh(e[1], e[0]) || `<div class="ph" data-q="${esc(eq(e, p))}" data-fb="cover:${e[0]}"></div>`, kind: e[0], title: e[1], text: e[2], link: ext(G(eq(e, p)), 'Google Maps') })).join('')}</div></div>`);
     c.push(`<div class="panel" data-panel="stay" role="tabpanel" hidden><p class="wk-note">Vorläufige Auswahl. Gebucht wird, wenn Ort und Termin feststehen.</p><div class="cards" style="--n:${p.stay.length}">${p.stay.map((s, i) => card({ num: window.R27Local.num(p, 'stay', s[1], i, s[6], null, s[0]), media: stayPh(s), kind: s[0], klabel: (D.FLAT || {})[s[1]], title: s[1], text: s[2], price: s[3], sleep: s[5], link: (s[4] ? ext(s[4], 'Fotos und Preise') : '') + (s[6] || s[0] === 'hotel' ? ext(G(s[6] || s[1] + ' ' + p.n), 'Google Maps') + ext(WALK(p.hbf, s[6] || s[1] + ' ' + p.n), 'Fußweg ab Bahnhof') : '') })).join('')}</div></div>`);
     c.push(`</article>`);
     return c.join('');
@@ -150,12 +152,16 @@
     const row = (icon, label, sub, cells, attr) => { const k = (z++ % 2) ? ' z' : ''; return `<div class="cl${k}">${I(icon, 'ic-s')}<div><b>${label}</b><span${attr || ''}>${sub}</span></div></div>` + cells.map(c => `<div class="cc${k}"${c.a || ''}>${c.h || ''}</div>`).join(''); };
     const val = (v, small, best) => ({ h: `<b class="cv${best ? ' best' : ''}">${v}</b>${small ? `<small>${small}</small>` : ''}` });
     const txt = t => ({ h: `<p>${t}</p>` });
+    // Die zwei wichtigsten Pro und Kontra: jeweils die ersten beiden der Liste im Überblick
+    const two = (list, ic) => ({ h: `<ul class="cpl">${list.slice(0, 2).map(x => `<li>${I(ic)}<span>${x}</span></li>`).join('')}</ul>` });
     $('cmpSub').textContent = 'Hinterlegt ist jeweils der beste Wert der Zeile.';
     el.innerHTML = `<div class="ch0"></div>` + P.map(p => `<div class="ch"><button type="button" data-ort-jump="${p.id}">${p.n}</button></div>`).join('')
+      + row('ok', 'Pro', 'die zwei wichtigsten', P.map(p => two(p.pro, 'ok')))
+      + row('no', 'Kontra', 'die zwei wichtigsten', P.map(p => two(p.con, 'no')))
       + row('train', 'Anreise Bahn', '', P.map(p => ({ a: ` data-ct="${p.id}"` })), ' id="cmpTripSub"')
       + row('pin', 'Längste Anreise Bahn', 'wer es am weitesten hat', P.map((p, i) => val(fmtH(lg[i].t), 'ab ' + lg[i].from.join(' und '), lg[i].t === lmin)))
-      + row('bed', 'Hotel pro Person', 'Einzelzimmer, pro Nacht', P.map(p => val(hotelText(p), '', p.hn[0] === hmin)))
-      + row('home', 'Haus oder Wohnung', 'pro Person bei 4, pro Nacht', P.map(p => p.hp[0] ? val('ab ' + per4(p) + ' €', `${p.hp[2] || 'Haus'} ab ${p.hp[0]} €, ${p.hp[1]} Schlafzimmer`, per4(p) === pmin) : txt('Preis noch offen')))
+      + row('bed', 'Hotel pro Person', 'Zimmer für 1 Person, pro Nacht', P.map(p => val(hotelText(p), '', p.hn[0] === hmin)))
+      + row('home', 'Unterkunft', 'Haus oder Wohnung, pro Person bei 4, pro Nacht', P.map(p => p.hp[0] ? ({ h: val('ab ' + per4(p) + '\u00a0€', `${p.hp[2] || 'Haus'} ab ${p.hp[0]}\u00a0€, ${p.hp[1]}\u00a0Schlafzimmer`, per4(p) === pmin).h + (p.av ? `<small class="cav">${p.av}</small>` : '') }) : txt('Preis noch offen')))
       + row('moon', 'Was los ist', 'Stadt und Abende', P.map(p => val('Abends ' + p.eve[0], p.city, false)))
       + row('food', 'Kulinarik', 'Essen und Trinken', P.map(p => txt(p.kul)))
       + row('leaf', 'Natur', 'vor der Tür', P.map(p => txt(p.nat)));
@@ -169,9 +175,10 @@
 
   function buildFine() {
     $('fine').innerHTML = [
-      '<b>Abstimmung:</b> Pro Name gibt es eine Zeile in einer Google-Tabelle bei Johannes. Eine neue Auswahl überschreibt die alte.',
-      '<b>Fotos:</b> Wikipedia und Wikimedia Commons. Urheber und Lizenz stehen hinter dem Link am Foto.',
-      '<b>Karten:</b> Umrisse von Natural Earth. Die Ortskarten sind Skizzen.'
+      '<b>Abstimmung:</b> Pro Name gibt es eine Zeile in einer Google-Tabelle bei Johannes. Eine neue Auswahl überschreibt die alte. Stimmen und Kommentare sieht jeder, der den Link hat.',
+      '<b>Preise:</b> Momentaufnahmen von Booking und Airbnb, je nach Wochenende oft anders. Gebucht wird erst, wenn Ort und Termin feststehen.',
+      '<b>Fotos:</b> Unterkünfte von Booking.com, Airbnb und Trip.com, verlinkt zum Inserat. Orte und Lokale von Wikipedia und Wikimedia Commons, Urheber und Lizenz hinter dem Link am Foto, einige von Johannes.',
+      '<b>Karten:</b> Deutschland nach Natural Earth. Ortskarten: Kartendaten © OpenStreetMap-Mitwirkende (ODbL).'
     ].map(t => `<li>${t}</li>`).join('');
   }
 

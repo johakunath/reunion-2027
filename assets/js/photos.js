@@ -34,14 +34,14 @@
   function show(el, url, href, label) {
     const im = new Image(); im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.draggable = false;
     const t = setTimeout(() => { im.onload = im.onerror = null; im.src = ''; fail(el); }, IMG_TIMEOUT);
-    im.onload = () => { clearTimeout(t); el.appendChild(im); const a = document.createElement('a'); a.className = 'cred'; a.target = '_blank'; a.rel = 'noopener'; a.href = href; a.textContent = label; el.appendChild(a); void im.offsetWidth; el.classList.add('ok', 'done'); };
+    im.onload = () => { clearTimeout(t); el.appendChild(im); if (label) { const a = document.createElement('a'); a.className = 'cred'; a.target = '_blank'; a.rel = 'noopener'; a.href = href; a.textContent = label; el.appendChild(a); } void im.offsetWidth; el.classList.add('ok', 'done'); };
     im.onerror = () => { clearTimeout(t); fail(el); };
     im.src = url;
   }
   function load(el) {
     if (el.dataset.state) return; el.dataset.state = 'loading';
     if (el.dataset.u !== undefined) {
-      if (el.dataset.u) show(el, el.dataset.u, el.dataset.h || el.dataset.u, el.dataset.c || 'Foto'); else fail(el);
+      if (el.dataset.u) show(el, el.dataset.u, el.dataset.h || el.dataset.u, el.dataset.c || ''); else fail(el);
     } else if (el.dataset.w) {
       const titles = el.dataset.w.split('|'), set = wikiSets.get(+el.dataset.size);
       (set || Promise.reject()).then(find => { for (const t of titles) { const u = find(t); if (u) return show(el, u, 'https://de.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')), 'Foto: Wikipedia'); } fail(el); }).catch(() => fail(el));
