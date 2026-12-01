@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reunion 2027: Wohin fahren wir?</title>
+<meta name="description" content="Orte und Wochenenden für die Europastudien-Reunion 2027. Anschauen, vergleichen, abstimmen.">
+<meta name="theme-color" content="#fbf5e8">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
+<!-- Vorschau im Chat: WhatsApp braucht für das Bild eine vollständige Adresse. Ändert sich der Name des Repositorys, hier mit anpassen. -->
+<meta property="og:title" content="Reunion 2027: Wohin fahren wir?">
+<meta property="og:description" content="Orte ansehen, vergleichen und abstimmen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://johakunath.github.io/reunion-2027/">
+<meta property="og:image" content="https://johakunath.github.io/reunion-2027/assets/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e6f2f3'/%3E%3Ccircle cx='16' cy='13' r='5.5' fill='%230f6b74'/%3E%3Crect x='15' y='17' width='2' height='9' rx='1' fill='%230f6b74'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+
+<nav class="lb" aria-label="Abschnitte der Seite"><div class="lb-in" id="lb"></div></nav>
+
+<main>
+<section class="stage" id="karte" data-nav="Karte">
+  <div class="wrap stage-grid">
+    <header class="stage-head">
+      <p class="kick">Europastudien-Reunion 2027</p>
+      <h1>Wohin fahren wir?</h1>
+      <p class="sub" id="heroSub"></p>
+    </header>
+
+    <div class="map" id="map">
+      <div class="map-stage"></div>
+      <div class="map-labels"></div>
+      <div class="map-ui">
+        <button class="mbtn zoom" type="button" id="mzOut" aria-label="Karte verkleinern"></button>
+        <button class="mbtn zoom" type="button" id="mzIn" aria-label="Karte vergrößern"></button>
+        <button class="mbtn zoom" type="button" id="mReset" aria-label="Karte zurücksetzen"></button>
+        <button class="mbtn" type="button" id="mMove" aria-pressed="false"></button>
+      </div>
+      <div class="mmode" id="mMode" role="group" aria-label="Bahn oder Auto"></div>
+      <div class="legend" id="legend" aria-hidden="true">
+        <b id="legendT">Anreise mit der Bahn</b>
+        <ul><li><i class="sw t-ok"></i>bis 3 h</li><li><i class="sw t-mid"></i>bis 4,5 h</li><li><i class="sw t-far"></i>länger</li></ul>
+      </div>
+    </div>
+
+    <div class="stage-side">
+      <div>
+        <p class="lab" id="whoLab">Wer bist du?</p>
+        <div class="chips" id="who" role="group" aria-labelledby="whoLab"></div>
+      </div>
+      <div>
+        <p class="lab" id="placeLab">Wohin?</p>
+        <div class="chips" id="places" role="group" aria-labelledby="placeLab"></div>
+      </div>
+      <div class="board" id="board" aria-live="polite"></div>
+      <p class="snote" id="stageNote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="konzept" data-nav="Konzept">
+  <div class="wrap">
+    <header class="sec-h"><h2>Haus und Hotel</h2><p class="sub">Der bevorzugte Plan, sofern es am Ort klappt: ein Haus oder eine große Wohnung als Treffpunkt, dazu Hotelzimmer in Laufweite. Sonst klassisch Hotel und Restaurant.</p></header>
+    <div id="wk"></div>
+  </div>
+</section>
+
+<section class="sec" id="orte" data-nav="Orte">
+  <div class="wrap">
+    <header class="sec-h"><h2 id="orteH"></h2></header>
+    <div class="orte">
+      <div class="orte-pick" id="ortePick" role="group" aria-label="Ort wählen"></div>
+      <div class="orte-body" id="orteBody"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="vergleich" data-nav="Vergleich">
+  <div class="wrap">
+    <header class="sec-h"><h2>Im Vergleich</h2><p class="sub" id="cmpSub"></p></header>
+    <div class="cmp" id="cmp"></div>
+    <p class="snote">Hotelpreise pro Nacht laut Portal am 26.11.2026, an einzelnen Wochenenden oft höher. Haus: günstigstes Angebot auf Booking oder Airbnb, Suche am 30.11.2026, Gesamtpreis geteilt durch 4.</p>
+  </div>
+</section>
+
+<section class="sec" id="abstimmen" data-nav="Abstimmen">
+  <div class="wrap">
+    <header class="sec-h"><h2>Abstimmen</h2></header>
+    <div class="demo" id="demo" hidden>
+      <b>Demo-Modus</b>
+      <p>Die Abstimmung ist noch nicht mit der gemeinsamen Tabelle verbunden. Stimmen bleiben nur auf diesem Gerät. Ein paar Beispielstimmen sind schon drin.</p>
+      <div class="demo-acts"><button class="lnk" type="button" id="demoAdd">Beispielstimme dazu</button><button class="lnk" type="button" id="demoReset">Demo zurücksetzen</button></div>
+    </div>
+    <div class="vote">
+      <form class="vf locked" id="vf" novalidate>
+        <h3 class="v-h"><span class="v-tag">Deine Stimme</span></h3>
+        <fieldset>
+          <legend class="lab" id="vNameLab">Wer bist du?</legend>
+          <div class="chips" id="vNames" role="group" aria-labelledby="vNameLab"></div>
+          <p class="vf-msg" id="vMsg" role="status"></p>
+        </fieldset>
+        <fieldset class="needs-name">
+          <legend class="lab">Welche Orte gehen für dich? <span>Mehrere möglich</span></legend>
+          <div class="opts places" id="vPlaces"></div>
+        </fieldset>
+        <fieldset class="needs-name">
+          <legend class="lab">An welchen Wochenenden kannst du?</legend>
+          <ul class="kal-key" id="vCalKey"></ul>
+          <div class="kal" id="vCal"></div>
+          <p class="kal-info" id="vCalInfo" aria-live="polite"></p>
+          <p class="snote">Alle Termine liegen vor dem 13. August 2027. Ab dann saniert die Bahn die Strecke Fulda–Hanau.</p>
+        </fieldset>
+        <fieldset class="needs-name">
+          <legend class="lab">Wo schläfst du lieber?</legend>
+          <div class="opts sleep" id="vSleep"></div>
+        </fieldset>
+        <fieldset class="needs-name">
+          <legend class="lab"><label for="vNote">Kommentar</label> <span>freiwillig</span></legend>
+          <textarea class="vnote" id="vNote" rows="3" maxlength="500" placeholder="Wünsche, Ideen, was du sonst noch loswerden willst" disabled></textarea>
+        </fieldset>
+      </form>
+      <aside class="vr" id="vr" aria-live="polite" aria-label="Ergebnis der Abstimmung">
+        <div>
+          <div class="vr-head"><h3>Ergebnis</h3><span class="live" id="vLive">Live</span></div>
+          <p class="vr-count" id="vCount"></p>
+          <div class="avs" id="vAvs"></div>
+        </div>
+        <div><h4>Orte</h4><div class="bars" id="vBarsP"></div></div>
+        <div><h4>Wochenenden</h4><div class="bars compact" id="vBarsD"></div></div>
+        <div><h4>Schlafen</h4><div class="bars compact" id="vBarsS"></div></div>
+        <div id="vNotesW" hidden><h4>Kommentare</h4><ul class="vnotes" id="vNotes"></ul></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-fine" id="details">
+  <div class="wrap">
+    <details class="fine-d"><summary>Kleingedrucktes</summary><ul class="fine" id="fine"></ul></details>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><div class="foot">Europastudien-Reunion 2027</div></footer>
+
+<div class="vsave" id="vSave" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:20px">Diese Seite braucht JavaScript. Bitte im Browser öffnen und JavaScript erlauben.</p></noscript>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/geo.js"></script>
+<script src="assets/js/rail.js"></script>
+<script src="assets/js/scenes.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/vendor/three.custom.min.js"></script>
+<script src="assets/js/map.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/local.js"></script>
+<script src="assets/js/vote.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
