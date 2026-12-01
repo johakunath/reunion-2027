@@ -11,13 +11,13 @@
   const L = {
     eis: { img: 'karte-eis', crop: [340, 95, 1121, 700], a: [50.9769, 10.33199, 1172, 162], mw: 660, m: [50.9743, 10.3196], mk: ['Markt', 'Markt Eisenach', 'b'], bf: [50.9769, 10.33199, 'Bahnhof', 'Eisenach Hauptbahnhof', 'l'],
       pos: { eat: { 'Brunnenkeller': [50.9741, 10.3207], 'Turmschänke': [50.9766, 10.3259], 'Lutherstuben': [50.9751, 10.3165], 'Bistro Klappertopf': [50.9755, 10.3236] },
-        stay: { 'Haus Lana': [50.9727, 10.3212], 'Nikolaitor-Apartment': [50.976096, 10.327685], 'Hotel am Markt': [50.973597, 10.319163], 'Hotel Glockenhof': [50.971762, 10.325051] } } },
+        stay: { 'Haus Lana': [50.9727, 10.3212], 'Altes Bachhaus': [50.97135, 10.32253], 'Nikolaitor-Apartment': [50.976096, 10.327685], 'Hotel am Markt': [50.973597, 10.319163], 'Hotel Glockenhof': [50.971762, 10.325051] } } },
     wei: { img: 'karte-wei', crop: [740, 105, 760, 943], a: [50.9881762, 11.3116432, 638, 300], mw: 520, m: [50.9792, 11.3298], ra: -1, mk: ['Markt', 'Markt Weimar', 'r'], bf: [50.99144, 11.32629, 'Bahnhof', 'Bahnhof Weimar', 'r'],
       pos: { eat: { 'Köstritzer Schwarzbierhaus': [50.9797, 11.3276], 'Gasthausbrauerei Felsenkeller': [50.9722, 11.3210], 'Zum Weißen Schwan': [50.9776, 11.3288], 'Residenz-Café': [50.9798, 11.3312], 'Kasseturm': [50.9813, 11.3268] },
-        stay: { 'Schlafen in Weimar': [50.980843, 11.329527], 'Wohnung am Theaterplatz': [50.9800, 11.3255], 'Hotel Erbenhof': [50.978252, 11.328106], 'Pension Hinz & Kunz': [50.985871, 11.322919] } } },
+        stay: { 'Altstadt Suite': [50.9794, 11.3287], 'Schlafen in Weimar': [50.980843, 11.329527], 'Wohnung am Theaterplatz': [50.9800, 11.3255], 'Hotel Erbenhof': [50.978252, 11.328106], 'Pension Hinz & Kunz': [50.985871, 11.322919] } } },
     nau: { img: 'karte-nau', crop: [470, 40, 930, 750], a: [51.1629266, 11.7966387, 548.4, 92.5], mw: 600, m: [51.1525, 11.8099], mk: ['Markt', 'Markt Naumburg (Saale)', 'b'], bf: [51.1629266, 11.7966387, 'Hauptbahnhof', 'Naumburg (Saale) Hbf', 'r'],
       pos: { eat: { 'Ratskeller Naumburg': [51.1527, 11.8093], 'Gasthof Zufriedenheit': [51.1538, 11.8083], 'Alter Krug': [51.1533, 11.8048] },
-        stay: { 'Ferienwohnung an der alten Tankstelle': [51.149765, 11.803412], 'Haus Winter': [51.156704, 11.809591], 'Pension Onkel Ernst': [51.153581, 11.812112], 'Hotel Zur Alten Schmiede': [51.153955, 11.807348] } } }
+        stay: { 'Ferienhaus Altstadt': [51.15073, 11.80710], 'Ferienwohnung an der alten Tankstelle': [51.149765, 11.803412], 'Haus Winter': [51.156704, 11.809591], 'Pension Onkel Ernst': [51.153581, 11.812112], 'Hotel Zur Alten Schmiede': [51.153955, 11.807348] } } }
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f = v => v.toFixed(1), geos = {}, reg = {}, phs = new Map(), K = 29127; let last = null;
