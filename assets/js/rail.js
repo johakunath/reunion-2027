@@ -11,7 +11,7 @@
     K: [6.96, 50.94], SIE: [7.20, 50.79], MON: [7.83, 50.44], LIM: [8.10, 50.38], FFH: [8.57, 50.05],
     T: [9.06, 48.52], REU: [9.21, 48.50], PLO: [9.42, 48.71], S: [9.18, 48.78], VAI: [8.96, 48.95], MA: [8.47, 49.48], BIB: [8.45, 49.69],
     HD: [8.69, 49.41], DA: [8.63, 49.87], BEN: [8.62, 49.68], WHM: [8.67, 49.55], BRU: [8.59, 49.12], HAG: [7.46, 51.36], WUP: [7.15, 51.26],
-    Do: [7.47, 51.51], HAM: [7.81, 51.68], SOE: [8.10, 51.57], PAD: [8.74, 51.71], WAR: [9.14, 51.49], KS: [9.45, 51.31], MEL: [9.55, 51.13]
+    Bo: [7.22, 51.48], Do: [7.47, 51.51], HAM: [7.81, 51.68], SOE: [8.10, 51.57], PAD: [8.74, 51.71], WAR: [9.14, 51.49], KS: [9.45, 51.31], MEL: [9.55, 51.13]
   };
   const F_EIS = ['F', 'HAN', 'GEL', 'SLU', 'FUL', 'HEF', 'BEB', 'GER', 'EIS'];
   const TO_EIS = {
@@ -24,6 +24,7 @@
     T: ['T', 'REU', 'PLO', 'S', 'VAI', 'MA', 'BIB'].concat(F_EIS),
     Do: ['Do', 'HAM', 'SOE', 'PAD', 'WAR', 'KS', 'MEL', 'BEB', 'GER', 'EIS']
   };
+  TO_EIS.Bo = ['Bo'].concat(TO_EIS.Do);
   const west = k => TO_EIS[k].concat(['GTH', 'E']);
   const F_HD = ['DA', 'BEN', 'WHM', 'HD'], KRM = ['K', 'SIE', 'MON', 'LIM', 'FFH', 'BIB', 'MA', 'HD'];
   const east = k => TO_EIS[k].concat(['GER', 'BEB', 'HEF', 'FUL', 'SLU', 'GEL', 'HAN', 'F'], F_HD);
@@ -31,12 +32,12 @@
     eis: TO_EIS,
     wei: {
       B: ['B', 'WIT', 'BTF', 'HAL', 'SEV', 'KAR', 'E', 'WEI'], L: ['L', 'MAR', 'WSF', 'NAU', 'KOS', 'APO', 'WEI'], D: ['D', 'RIE', 'L', 'MAR', 'WSF', 'NAU', 'KOS', 'APO', 'WEI'], E: ['E', 'WEI'],
-      F: west('F').concat(['WEI']), K: west('K').concat(['WEI']), T: west('T').concat(['WEI']), Do: west('Do').concat(['WEI'])
+      F: west('F').concat(['WEI']), K: west('K').concat(['WEI']), T: west('T').concat(['WEI']), Do: west('Do').concat(['WEI']), Bo: west('Bo').concat(['WEI'])
     },
-    hei: { F: ['F'].concat(F_HD), K: KRM, Do: ['Do', 'HAG', 'WUP'].concat(KRM), T: ['T', 'REU', 'PLO', 'S', 'VAI', 'BRU', 'HD'], E: east('E'), B: east('B'), L: east('L'), D: east('D') },
+    hei: { F: ['F'].concat(F_HD), K: KRM, Do: ['Do', 'HAG', 'WUP'].concat(KRM), Bo: ['Bo', 'Do', 'HAG', 'WUP'].concat(KRM), T: ['T', 'REU', 'PLO', 'S', 'VAI', 'BRU', 'HD'], E: east('E'), B: east('B'), L: east('L'), D: east('D') },
     nau: {
       B: ['B', 'WIT', 'BTF', 'HAL', 'MER', 'WSF', 'NAU'], L: ['L', 'MAR', 'WSF', 'NAU'], D: ['D', 'RIE', 'L', 'MAR', 'WSF', 'NAU'], E: ['E', 'WEI', 'APO', 'KOS', 'NAU'],
-      F: west('F').concat(['WEI', 'APO', 'KOS', 'NAU']), K: west('K').concat(['WEI', 'APO', 'KOS', 'NAU']), T: west('T').concat(['WEI', 'APO', 'KOS', 'NAU']), Do: west('Do').concat(['WEI', 'APO', 'KOS', 'NAU'])
+      F: west('F').concat(['WEI', 'APO', 'KOS', 'NAU']), K: west('K').concat(['WEI', 'APO', 'KOS', 'NAU']), T: west('T').concat(['WEI', 'APO', 'KOS', 'NAU']), Do: west('Do').concat(['WEI', 'APO', 'KOS', 'NAU']), Bo: west('Bo').concat(['WEI', 'APO', 'KOS', 'NAU'])
     }
   };
   /* Weiche Linie durch alle Punkte (Catmull-Rom), als Liste von [Länge, Breite] */
@@ -74,19 +75,19 @@
     D: [13.74, 51.05], CHE: [12.92, 50.86], GLA: [12.55, 50.83], GER: [12.08, 50.87],
     F: [8.68, 50.11], GAM: [8.72, 50.45], REI: [8.86, 50.60], ALS: [9.27, 50.75], HAT: [9.58, 50.85], BHF: [9.71, 50.87], OBS: [10.02, 50.96],
     K: [6.96, 50.94], OLP: [7.85, 51.03], SIE: [8.02, 50.88], WET: [8.47, 50.57],
-    Do: [7.47, 51.51], SOE: [8.10, 51.57], MAR: [8.85, 51.46], KS: [9.47, 51.30], HLI: [9.72, 51.20], SON: [9.92, 51.06], WOM: [10.03, 51.00],
+    Bo: [7.22, 51.48], Do: [7.47, 51.51], SOE: [8.10, 51.57], MAR: [8.85, 51.46], KS: [9.47, 51.30], HLI: [9.72, 51.20], SON: [9.92, 51.06], WOM: [10.03, 51.00],
     T: [9.06, 48.52], S: [9.18, 48.78], WKR: [9.30, 49.15], WUE: [9.86, 49.76], SW: [10.20, 50.05], MEI: [10.42, 50.57], BAR: [10.31, 50.80], SUH: [10.70, 50.63]
   };
   const A9 = ['B', 'BEL', 'COS', 'SKZ', 'RIP'], A4W = ['WEA', 'ERK', 'GTH', 'EIS'], A4E = ['GTH', 'ERK', 'WEA', 'WEI'], B87 = ['WEI', 'APO', 'BSU', 'NAU'];
-  const W = { F: ['F', 'GAM', 'REI', 'ALS', 'HAT', 'BHF', 'OBS', 'EIS'], K: ['K', 'OLP', 'SIE', 'WET', 'REI', 'ALS', 'HAT', 'BHF', 'OBS', 'EIS'], Do: ['Do', 'SOE', 'MAR', 'KS', 'HLI', 'SON', 'WOM', 'EIS'] };
+  const W = { F: ['F', 'GAM', 'REI', 'ALS', 'HAT', 'BHF', 'OBS', 'EIS'], K: ['K', 'OLP', 'SIE', 'WET', 'REI', 'ALS', 'HAT', 'BHF', 'OBS', 'EIS'], Do: ['Do', 'SOE', 'MAR', 'KS', 'HLI', 'SON', 'WOM', 'EIS'] }; W.Bo = ['Bo'].concat(W.Do);
   const TW = ['T', 'S', 'WKR', 'WUE', 'SW', 'MEI'];
   const ROADS = {
     eis: { B: A9.concat(['NAX', 'EIB', 'HER', 'JEN']).concat(A4W), L: ['L', 'LEU', 'QUE', 'SGH', 'ART', 'SOM', 'E', 'GTH', 'EIS'], D: ['D', 'CHE', 'GLA', 'GER', 'HER', 'JEN'].concat(A4W), E: ['E', 'GTH', 'EIS'],
-      F: W.F, K: W.K, Do: W.Do, T: TW.concat(['BAR', 'EIS']) },
+      F: W.F, K: W.K, Do: W.Do, Bo: W.Bo, T: TW.concat(['BAR', 'EIS']) },
     wei: { B: A9.concat(['NAX', 'EIB', 'HER', 'JEN', 'WEA', 'WEI']), L: ['L', 'LUE', 'WSF', 'NAU', 'BSU', 'APO', 'WEI'], D: ['D', 'CHE', 'GLA', 'GER', 'HER', 'JEN', 'WEA', 'WEI'], E: ['E', 'WEI'],
-      F: W.F.concat(A4E), K: W.K.concat(A4E), Do: W.Do.concat(A4E), T: TW.concat(['SUH', 'ERK', 'WEA', 'WEI']) },
+      F: W.F.concat(A4E), K: W.K.concat(A4E), Do: W.Do.concat(A4E), Bo: W.Bo.concat(A4E), T: TW.concat(['SUH', 'ERK', 'WEA', 'WEI']) },
     nau: { B: A9.concat(['WSF', 'NAU']), L: ['L', 'LUE', 'WSF', 'NAU'], D: ['D', 'CHE', 'GLA', 'GER', 'HER', 'EIB', 'NAX', 'NAU'], E: ['E'].concat(B87),
-      F: W.F.concat(A4E.slice(1), B87.slice(1)), K: W.K.concat(A4E.slice(1), B87.slice(1)), Do: W.Do.concat(A4E.slice(1), B87.slice(1)), T: TW.concat(['SUH', 'ERK', 'WEA', 'WEI'], B87.slice(1)) }
+      F: W.F.concat(A4E.slice(1), B87.slice(1)), K: W.K.concat(A4E.slice(1), B87.slice(1)), Do: W.Do.concat(A4E.slice(1), B87.slice(1)), Bo: W.Bo.concat(A4E.slice(1), B87.slice(1)), T: TW.concat(['SUH', 'ERK', 'WEA', 'WEI'], B87.slice(1)) }
   };
   const rcache = new Map();
   function rpath(cityKey, placeId) {
