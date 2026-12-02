@@ -74,7 +74,7 @@
     map.setState({ who: S.who, place: S.place, mode: S.mode });
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
     $('legendT').textContent = isCar() ? 'Anreise mit dem Auto' : 'Anreise mit der Bahn';
-    $('stageNote').textContent = isCar() ? 'Auto = Fahrzeit von Stadtmitte zu Stadtmitte, ohne Stau und Pausen. Quelle: OpenStreetMap-Routing (OSRM), abgefragt am 30.11.2026. Google Maps rechnet oft etwas kürzer.' : 'Bahn = schnellste Verbindung von Hauptbahnhof zu Bahnhof plus pauschal 30 Minuten für die Wege zum und vom Bahnhof. Quelle: bahn.de, geprüft am 26.11.2026. Eisenach und Bochum sind geschätzt.';
+    $('stageNote').textContent = isCar() ? 'Auto = Fahrzeit von Stadtmitte zu Stadtmitte, ohne Stau und Pausen. Quelle: OpenStreetMap-Routing (OSRM), abgefragt am 30.11.2026. Google Maps rechnet oft etwas kürzer.' : 'Bahn = schnellste Verbindung von Hauptbahnhof zu Bahnhof plus pauschal 30 Minuten für die Wege zum und vom Bahnhof. Quelle: bahn.de, geprüft am 26.11.2026. Eisenach, Bonn und Bochum sind geschätzt.';
     $('legend').classList.toggle('show', !!(S.who || S.place)); $('legend').setAttribute('aria-hidden', !(S.who || S.place));
     board();
     // Orte und Vergleich: nur Texte tauschen, nie neu aufbauen

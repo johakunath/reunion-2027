@@ -10,7 +10,7 @@ const VOTE_ENDPOINT="https://script.google.com/macros/s/AKfycbyg6Yno_EU8Go25IATd
 
 const PEOPLE=[['Johannes','B'],['Georg','B'],['Dominik','K'],['Marcus','E'],['Marco','T'],['Alexander','D'],['Martin','L'],['Manu','Do'],['Julian','Bo'],['Felix','X']];
 /* Heimatstadt: Name, Breite, Länge, Bundesland */
-const CITY={B:['Berlin',52.52,13.40,'BE'],K:['Köln',50.94,6.96,'NW'],Do:['Dortmund',51.51,7.47,'NW'],Bo:['Bochum',51.48,7.22,'NW'],T:['Tübingen',48.52,9.06,'BW'],E:['Erfurt',50.98,11.03,'TH'],L:['Leipzig',51.34,12.37,'SN'],D:['Dresden',51.05,13.74,'SN']};
+const CITY={B:['Berlin',52.52,13.40,'BE'],K:['Bonn',50.73,7.10,'NW'],Do:['Dortmund',51.51,7.47,'NW'],Bo:['Bochum',51.48,7.22,'NW'],T:['Tübingen',48.52,9.06,'BW'],E:['Erfurt',50.98,11.03,'TH'],L:['Leipzig',51.34,12.37,'SN'],D:['Dresden',51.05,13.74,'SN']};
 const G=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 
 /* Je Ort: t = Bahnstunden je Heimatstadt, Hauptbahnhof bis Bahnhof am Ort, auf Viertelstunden.
