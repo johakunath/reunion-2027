@@ -39,7 +39,7 @@
       for (const p of P) placeLabels.push({ id: p.id, lon: p.lon, lat: p.lat, text: p.n, on: p.id === place.id, dim: p.id !== place.id });
     } else if (who) {
       for (const p of P) {
-        let c, t, ck; if (who[1] === 'X') { c = cityByName(p.fx[0]); ck = keyByName(p.fx[0]); t = p.fx[1]; } else { c = D.CITY[who[1]]; ck = who[1]; t = tOf(p, who[1]); }
+        let c, t, ck; if (who[1] === 'X') { c = cityByName(p.fx[0]); ck = keyByName(p.fx[0]); t = p.fz; } else { c = D.CITY[who[1]]; ck = who[1]; t = tOf(p, who[1]); }
         arcs.push({ from: [c[2], c[1]], to: [p.lon, p.lat], t, key: pre + c[0] + '>' + p.id, path: who[1] === 'X' ? RAIL.path(ck, p.id) : pathOf(ck, p.id) });
         placeLabels.push({ id: p.id, lon: p.lon, lat: p.lat, text: p.n, time: t });
       }

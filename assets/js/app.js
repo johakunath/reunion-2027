@@ -17,7 +17,7 @@
   const avgC = p => Math.round(counted.reduce((a, x) => a + p.c[x[1]], 0) / counted.length * 4) / 4;
   const avgKm = p => Math.round(counted.reduce((a, x) => a + p.km[x[1]], 0) / counted.length / 5) * 5;
   const isCar = () => S.mode === 'car';
-  function myTrip(p) { const m = me(); if (!m) return null; return m[1] === 'X' ? { t: p.fx[1], from: p.fx[0] } : { t: p.t[m[1]], from: CITY[m[1]][0] }; }
+  function myTrip(p) { const m = me(); if (!m) return null; return m[1] === 'X' ? { t: p.fz, from: 'Uschhorod' } : { t: p.t[m[1]], from: CITY[m[1]][0] }; }
   const longest = p => { const mx = Math.max(...counted.map(x => p.t[x[1]])); return { t: mx, from: [...new Set(counted.filter(x => p.t[x[1]] === mx).map(x => CITY[x[1]][0]))] }; };
   const hotelText = p => p.hn[0] === p.hn[1] ? `ab ${p.hn[0]} €` : `${p.hn[0]} bis ${p.hn[1]} €`;
   const T_MAX = Math.max(...P.flatMap(p => [...Object.values(p.t), ...Object.values(p.c), p.fx[1]]), 1);
@@ -55,15 +55,15 @@
   function setPlace(id) { S.place = id; if (id) { S.ort = id; save(); } sync(); }
   function board() {
     const el = $('board'), p = P.find(x => x.id === S.place), m = me(), car = isCar();
-    const bar = (t, i) => `<div class="tbar"><u class="t-${tclass(t)}" style="--w:${Math.max(6, t / T_MAX * 100).toFixed(0)}%;animation-delay:${i * 45}ms"></u></div>`;
+    const bar = (t, i) => `<div class="tbar"><u class="t-${tclass(t)}" style="--w:${Math.min(100, Math.max(6, t / T_MAX * 100)).toFixed(0)}%;animation-delay:${i * 45}ms"></u></div>`;
     const v = (t, km) => `<div class="v">${fmtH(t)}${km != null ? `<small>${km} km</small>` : ''}</div>`;
     if (p) {
-      const rows = Object.entries(CITY).map(([k, c]) => ({ k, city: c[0], t: car ? p.c[k] : p.t[k], km: car ? p.km[k] : null, names: PEOPLE.filter(x => x[1] === k).map(x => x[0]).concat(car ? [] : PEOPLE.filter(x => x[1] === 'X' && p.fx[0] === c[0]).map(x => x[0])) })).sort((a, b) => a.t - b.t);
-      const mine = m ? (m[1] === 'X' ? (car ? null : (Object.entries(CITY).find(([, c]) => c[0] === p.fx[0]) || [])[0]) : m[1]) : null;
-      el.innerHTML = `<h3>Nach ${p.n}</h3><p class="board-sub">${car ? 'Mit dem Auto' : 'Mit der Bahn'} aus allen Heimatstädten</p><div class="rows">${rows.map((r, i) => `<div class="trow${r.k === mine ? ' me' : ''}"><div><b>${r.city}</b><span class="who">${r.names.join(', ')}</span></div>${bar(r.t, i)}${v(r.t, r.km)}</div>`).join('')}</div><div class="board-foot"><span>Im Schnitt ca. ${fmtH(car ? avgC(p) : avg(p))}${car ? `, ${avgKm(p)} km` : ''}</span></div><p class="board-note">${car ? `Felix kommt ohne Auto, mit der Bahn ab ${p.fx[0]}.` : `Felix: Bahn ab ${p.fx[0]}. Seine Anreise bis dorthin kommt dazu.`}</p>`;
+      const rows = Object.entries(CITY).map(([k, c]) => ({ k, city: c[0], t: car ? p.c[k] : p.t[k], km: car ? p.km[k] : null, names: PEOPLE.filter(x => x[1] === k).map(x => x[0]) })).sort((a, b) => a.t - b.t);
+      const mine = m && m[1] !== 'X' ? m[1] : null;
+      el.innerHTML = `<h3>Nach ${p.n}</h3><p class="board-sub">${car ? 'Mit dem Auto' : 'Mit der Bahn'} aus allen Heimatstädten</p><div class="rows">${rows.map((r, i) => `<div class="trow${r.k === mine ? ' me' : ''}"><div><b>${r.city}</b><span class="who">${r.names.join(', ')}</span></div>${bar(r.t, i)}${v(r.t, r.km)}</div>`).join('')}</div><div class="board-foot"><span>Im Schnitt ca. ${fmtH(car ? avgC(p) : avg(p))}${car ? `, ${avgKm(p)} km` : ''}</span></div><p class="board-note">Felix: ab Uschhorod ca. ${fmtH(p.fz)}, mit Bus nach Košice, Flug nach Leipzig/Halle und Bahn.</p>`;
     } else if (m) {
       const felix = m[1] === 'X', drive = car && !felix;
-      el.innerHTML = `<h3>${felix ? 'Deine Bahnfahrt, ' + m[0] : (drive ? 'Deine Autofahrt ab ' : 'Deine Bahnfahrt ab ') + CITY[m[1]][0]}</h3><p class="board-sub">${felix ? 'Bahn ab Ankunft in Deutschland. Deine Anreise bis dorthin kommt dazu.' + (car ? ' Auto ist für dich nicht berechnet.' : '') : 'Ort antippen zeigt alle anderen'}</p><div class="rows">${P.map((p, i) => { const tr = myTrip(p), t = drive ? p.c[m[1]] : tr.t; return `<div class="trow"><div><b>${p.n}</b>${felix ? `<span class="who">ab ${tr.from}</span>` : ''}</div>${bar(t, i)}${v(t, drive ? p.km[m[1]] : null)}</div>`; }).join('')}</div>`;
+      el.innerHTML = `<h3>${felix ? 'Deine Anreise ab Uschhorod' : (drive ? 'Deine Autofahrt ab ' : 'Deine Bahnfahrt ab ') + CITY[m[1]][0]}</h3><p class="board-sub">${felix ? 'Bus nach Košice, Flug über München nach Leipzig/Halle, dann Bahn. Grob geschätzt, die Fahrpläne für 2027 gibt es noch nicht.' : 'Ort antippen zeigt alle anderen'}</p><div class="rows">${P.map((p, i) => { const tr = myTrip(p), t = drive ? p.c[m[1]] : tr.t; return `<div class="trow"><div><b>${p.n}</b>${felix ? `<span class="who">davon Bahn ab ${p.fx[0]}: ${fmtH(p.fx[1])}</span>` : ''}</div>${bar(t, i)}${v(t, drive ? p.km[m[1]] : null)}</div>`; }).join('')}</div>`;
     } else {
       el.innerHTML = `<div class="board-empty">${I(car ? 'car' : 'train')}<p>Tipp deinen Namen oder einen Ort an. Dann erscheinen hier die Fahrzeiten.</p></div>`;
     }
@@ -80,7 +80,7 @@
     // Orte und Vergleich: nur Texte tauschen, nie neu aufbauen
     for (const p of P) {
       const tr = myTrip(p), t = tr ? tr.t : avg(p), dot = `<i class="sw t-${tclass(t)}"></i>`;
-      document.querySelectorAll(`[data-trip="${p.id}"]`).forEach(el => { el.querySelector('b').innerHTML = `${dot}ca. ${fmtH(t)}`; el.querySelector('span').textContent = tr ? 'Bahn, du ab ' + tr.from + (me()[1] === 'X' ? ', plus Anreise' : '') : 'Bahn, im Schnitt aller'; });
+      document.querySelectorAll(`[data-trip="${p.id}"]`).forEach(el => { el.querySelector('b').innerHTML = `${dot}ca. ${fmtH(t)}`; el.querySelector('span').textContent = tr ? (me()[1] === 'X' ? 'Bus, Flug und Bahn ab Uschhorod' : 'Bahn, du ab ' + tr.from) : 'Bahn, im Schnitt aller'; });
       const mk = me() && me()[1] !== 'X' ? me()[1] : null, ct = mk ? p.c[mk] : avgC(p), ckm = mk ? p.km[mk] : avgKm(p);
       document.querySelectorAll(`[data-car="${p.id}"]`).forEach(el => { el.querySelector('b').innerHTML = `<i class="sw t-${tclass(ct)}"></i>ca. ${fmtH(ct)}`; el.querySelector('span').textContent = `Auto, ${ckm} km, ` + (mk ? 'du ab ' + CITY[mk][0] : 'im Schnitt aller'); });
       document.querySelectorAll(`[data-trip-s="${p.id}"]`).forEach(el => { el.innerHTML = `${dot}${fmtH(t)}`; });
@@ -169,8 +169,8 @@
   function cmpTrip() {
     const m = me(), sub = $('cmpTripSub'); if (!sub) return;
     const v = P.map(p => { const tr = myTrip(p); return tr ? tr.t : avg(p); }), mn = Math.min(...v), allSame = v.every(x => x === mn);
-    sub.textContent = m ? (m[1] === 'X' ? 'ab Ankunft in Deutschland, Anreise kommt dazu' : 'für dich ab ' + CITY[m[1]][0]) : 'im Schnitt aller';
-    P.forEach((p, i) => { const el = document.querySelector(`[data-ct="${p.id}"]`); if (el) el.innerHTML = `<b class="cv${v[i] === mn && !allSame ? ' best' : ''}"><i class="sw t-${tclass(v[i])}"></i>${fmtH(v[i])}</b><span class="mbar"><u class="t-${tclass(v[i])}" style="--w:${Math.max(6, v[i] / T_MAX * 100).toFixed(0)}%"></u></span>`; });
+    sub.textContent = m ? (m[1] === 'X' ? 'für dich ab Uschhorod, mit Bus und Flug' : 'für dich ab ' + CITY[m[1]][0]) : 'im Schnitt aller';
+    P.forEach((p, i) => { const el = document.querySelector(`[data-ct="${p.id}"]`); if (el) el.innerHTML = `<b class="cv${v[i] === mn && !allSame ? ' best' : ''}"><i class="sw t-${tclass(v[i])}"></i>${fmtH(v[i])}</b><span class="mbar"><u class="t-${tclass(v[i])}" style="--w:${Math.min(100, Math.max(6, v[i] / T_MAX * 100)).toFixed(0)}%"></u></span>`; });
   }
 
   function buildFine() {
